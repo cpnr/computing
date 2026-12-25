@@ -7,7 +7,7 @@
 | hep | 40x2.4GHz<br/>128GB | Dell PowerEdge R540<br/>Intel Xeon Silver 4210R | Main services<br/>slurm control daemon<br/>login UI machine<br/>RAID 86TB+146TB | 2021.06 |
 | lugia | 256x2.0GHz<br/>384GB | Dell PowerEdge R7525<br/>AMD EPYC 7702 64-Core | User login, terminal<br/>multithread-intensive tasks | 2020.10 |
 | mewtwo | 12x3.2GHz<br/>128GB | MX-612D8A<br/>Intel(R) Xeon(R) CPU E5-1650 v4<br/>Xilinx Alveo U200 | JBOD disk pool 66TB<br/>System backup<br/>FPGA | 2018.06 |
-| lapras | 128x2.9GHz<br/>128GB | YJ Workstation Custom liquid cooling<br/>AMD Ryzen Threadripper 3990X 64-Core<br/>4xGPU nvidia RTX-5090 | Deep learning, many-core jobs | 2020.04<br/>(2026.03 GPU업그레이드) |
+| lapras | 128x2.9GHz<br/>128GB | YJ Workstation Custom liquid cooling<br/>AMD Ryzen Threadripper 3990X 64-Core<br/>4xGPU nvidia RTX-5090<br/>(2026.12부터 3장 운영, 1장 고장) | Deep learning, many-core jobs | 2020.04<br/>(2026.03 GPU업그레이드) |
 | ho-oh | 64x3.0GHz<br/>128GB | Dell PowerEdge R7525<br/>AMD EPYC 7302 16-Core | slurm worker node | 2020.10 |
 | raikou | 128x2.7GHz<br/>512GB | Dell PowerEdge R7625<br/>AMD EPYC 9334 32-Core | slurm worker node | 2023.12 |
 | entei | 128x2.7GHz<br/>512GB | Dell PowerEdge R7625<br/>AMD EPYC 9334 32-Core | slurm worker node | 2023.12 |
@@ -28,6 +28,10 @@
 - 2026년 8월 클러스터 전체 융합전공 서버실로 이전
   - Indico 서버 분리 (hep MicroK8s → 독립 데스크탑 서버)
   - mewtwo jbod+mergerfs 재구성
+- 2026년 12월 lapras GPU 문제 정리 ([#129](https://github.com/cpnr/computing/issues/129))
+  - GPU1 (PCI `21:00.0`)이 반복적으로 드랍(Xid 79)되어 카드/슬롯 고장으로 판단, 전원을 분리하고 3장(`01:00.0`, `4B:00.0`, `4C:00.0`)으로 운영
+  - GPU 부하 중 노드가 리셋되던 문제는 GPU0이 메인보드와 같은 파워를 쓰던 것이 원인. 상단 파워는 메인보드 전용, 하단 파워에 GPU 3장을 연결하도록 변경
+  - GPU 번호가 밀리므로 `CUDA_VISIBLE_DEVICES` 등에서는 번호 대신 UUID 사용 권장
 
 ## 저장공간 구성
 파일서버들 별 용도에 따라 nfs로 저장 공간을 공유합니다. 편의상 동일한 물리적 디스크이지만 디렉토리별로 각각 마운트해 사용하기도 합니다.
